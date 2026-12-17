@@ -1,7 +1,7 @@
 import { AnyWorkerRunner } from "./AnyWorkerRunner.js";
 
 export class WebWorkerRunner extends AnyWorkerRunner {
-  worker: Worker;
+  worker: Worker | undefined;
 
   constructor() {
     // This runner is browser-specific.
@@ -16,12 +16,23 @@ export class WebWorkerRunner extends AnyWorkerRunner {
      *
      * Details here: https://github.com/quantified-uncertainty/squiggle/pull/3456
      */
-    this.worker = new Worker(new URL("./esbuild-worker.js", import.meta.url), {
+    this.worker = WebWorkerRunner.makeWorker();
+  }
+
+  private static makeWorker(): Worker {
+    return new Worker(new URL("./esbuild-worker.js", import.meta.url), {
       type: "module",
     });
   }
 
   async getWorker(): Promise<Worker> {
+    // fermi fork: after terminateWorker() (a cancelled run), start a fresh worker.
+    this.worker ??= WebWorkerRunner.makeWorker();
     return this.worker;
+  }
+
+  override terminateWorker(): void {
+    this.worker?.terminate();
+    this.worker = undefined;
   }
 }

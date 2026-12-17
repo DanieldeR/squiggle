@@ -116,6 +116,8 @@ export {
 } from "./public/SqProject/types.js";
 
 export { run } from "./run.js";
+// fermi fork: run cancellation (see runners/abort.ts)
+export { isAbortError, RunAbortedError } from "./runners/abort.js";
 
 export { sq } from "./sq.js";
 

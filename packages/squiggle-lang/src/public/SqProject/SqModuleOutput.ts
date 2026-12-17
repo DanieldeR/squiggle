@@ -1,5 +1,6 @@
 import { Env } from "../../dists/env.js";
 import { RunProfile } from "../../reducer/RunProfile.js";
+import { isAbortError } from "../../runners/abort.js";
 import { BaseRunner, RunParams } from "../../runners/BaseRunner.js";
 import { Err, fmap, fmap2, Ok, result } from "../../utility/result.js";
 import { Value } from "../../value/index.js";
@@ -99,6 +100,8 @@ export class SqModuleOutput {
     environment: Env;
     runner: BaseRunner;
     state: ProjectState;
+    // fermi fork: optional cancellation (see runners/abort.ts)
+    signal?: AbortSignal;
   }): Promise<SqModuleOutput | undefined> {
     const { environment, module } = params;
 
@@ -162,6 +165,7 @@ export class SqModuleOutput {
       module,
       environment,
       imports: importBindings,
+      signal: params.signal,
     };
 
     const started = new Date();
@@ -169,6 +173,11 @@ export class SqModuleOutput {
     try {
       runResult = await params.runner.run(runParams);
     } catch (e) {
+      // fermi fork: a cancelled run has no output (so nothing is cached for it);
+      // waitForOutput / run() reject with the abort error instead.
+      if (isAbortError(e)) {
+        return undefined;
+      }
       return new SqModuleOutput({
         module,
         environment,
