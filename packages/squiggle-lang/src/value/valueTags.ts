@@ -24,6 +24,7 @@ export type ValueTagsType = {
   startOpenState?: VString;
   location?: LocationRange;
   specification?: VSpecification;
+  provenance?: Value; // fermi fork: {kind, fields}, see src/fermi/provenanceTag.ts
 };
 
 type ValueTagsTypeName = keyof ValueTagsType;
@@ -44,6 +45,7 @@ const valueTagsTypeNames: ValueTagsTypeName[] = [
   "startOpenState",
   "location",
   "specification",
+  "provenance",
 ];
 
 function convertToValueTagsTypeName(
@@ -78,7 +80,8 @@ export class ValueTags {
       this.value.exportData === undefined &&
       this.value.startOpenState === undefined &&
       this.value.location === undefined &&
-      this.value.specification === undefined
+      this.value.specification === undefined &&
+      this.value.provenance === undefined
     );
   }
 
@@ -160,6 +163,10 @@ export class ValueTags {
 
   specification() {
     return this.value.specification;
+  }
+
+  provenance() {
+    return this.value.provenance;
   }
 
   startOpenState(): "open" | "closed" | undefined {

@@ -74,6 +74,9 @@ export const toList = (tags: ValueTags): [string, Value][] => {
   if (value.specification !== undefined) {
     result.push(["specification", value.specification]);
   }
+  if (value.provenance !== undefined) {
+    result.push(["provenance", value.provenance]);
+  }
 
   return result;
 };

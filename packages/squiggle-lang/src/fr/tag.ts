@@ -37,6 +37,8 @@ import { vBool, VBool } from "../value/VBool.js";
 import { vSpecification } from "../value/VSpecification.js";
 import { vString } from "../value/VString.js";
 
+import { provenanceLibrary } from "../fermi/provenanceTag.js";
+
 const maker = new FnFactory({
   nameSpace: "Tag",
   requiresNamespace: true,
@@ -492,4 +494,5 @@ example2 = {|x| x + 1}`,
       ),
     ],
   }),
+  ...provenanceLibrary(maker),
 ];
