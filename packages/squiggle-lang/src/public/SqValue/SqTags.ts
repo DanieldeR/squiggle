@@ -30,6 +30,12 @@ export class SqTags {
       : undefined;
   }
 
+  /** fermi fork: the value's provenance as `{kind, fields}`, if tagged. */
+  provenance(): SqValue | undefined {
+    const p = this.tags.provenance();
+    return p ? wrapValue(p, this.context) : undefined;
+  }
+
   numberFormat(): string | undefined {
     return this.tags.numberFormat();
   }

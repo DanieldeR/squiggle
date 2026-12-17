@@ -118,6 +118,12 @@ export {
 export { run } from "./run.js";
 // fermi fork: run cancellation (see runners/abort.ts)
 export { isAbortError, RunAbortedError } from "./runners/abort.js";
+// fermi fork: provenance tag and plain-Squiggle export (see src/fermi/)
+export {
+  PROVENANCE_KINDS,
+  type ProvenanceKind,
+} from "./fermi/provenanceTag.js";
+export { FORK_TAG_NAMES, toPlainSquiggle } from "./fermi/plainExport.js";
 
 export { sq } from "./sq.js";
 

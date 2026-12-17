@@ -2,6 +2,12 @@
 
 Newest first. Each entry covers what was done, what is next and how to check it. The full workflow is in [AGENTS.md](../AGENTS.md).
 
+## Phase 3: provenance and plain export (Dec 17, 2026)
+
+- `@provenance` / `Tag.provenance` / `Tag.getProvenance` (src/fermi/provenanceTag.ts); `toPlainSquiggle` (src/fermi/plainExport.ts).
+- Tests: 9 in `__tests__/fermi/provenance_test.ts`; the whole squiggle-lang suite passes (2,037 tests).
+- Branch `phase-3`, stacked on `phase-2` (pull request into `phase-2`). Merge #1, #2, then this.
+
 ## Phase 2: sampleRoots (Dec 17, 2026)
 
 - `Env.sampleRoots` (src/fermi/flags.ts): top-level non-sample-set distributions are bound as sample sets. Off by default; test 4 unchanged.

@@ -11,8 +11,16 @@ Packages built from this fork are versioned `<upstream version>-fermi.<N>`, e.g.
 | Since   | Feature                            | Where                                                                                                                                | Notes                                                              |
 | ------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | fermi.1 | Run cancellation via `AbortSignal` | `packages/squiggle-lang/src/runners/abort.ts` (new); small edits in the runners, `SqProject`, `SqModuleOutput`, `run.ts`, `index.ts` | See below                                                          |
+| fermi.3 | `@provenance` decorator, `Tag.getProvenance`, plain-Squiggle export | `src/fermi/provenanceTag.ts`, `src/fermi/plainExport.ts` (new); `provenance` key in `value/valueTags.ts` and `valueTagsUtils.ts`; one line in `fr/tag.ts`; `SqTags.provenance()`; exports in `index.ts` | See below |
 | fermi.2 | `sampleRoots` environment flag | `packages/squiggle-lang/src/fermi/flags.ts` (new); `Env.sampleRoots`; one loop in `reducer/Reducer.ts` | See below |
 | fermi.1 | Build, pack and CI tooling         | `fermi/`, `.github/workflows/fermi-*.yml`                                                                                            | Pack script, leak guard, compatibility test, weekly upstream merge |
+
+### Provenance and plain export
+
+- `@provenance(kind, fields?)` (decorator) and `x -> Tag.provenance(kind, fields?)` (function form, for dict members). `kind` must be one of `base_rate`, `sourced`, `assumption`, `evidence`; `fields` is any dict, stored as given. Stored as the tag `provenance` = `{kind, fields}`; it serializes with other tags. Values are unchanged.
+- `Tag.getProvenance(x)` returns `{kind, fields}` or `{}`; `SqTags.provenance()` returns it as an `SqValue`.
+- `toPlainSquiggle(code)` removes the fork's decorators (`@provenance`, and the names reserved for later: `@hypothesis`, `@objective`, `@forecast`) and `Tag.<name>(...)` calls, keeping comments and all other text, so a model runs on upstream Squiggle.
+- Tests: `__tests__/fermi/provenance_test.ts` (decorator, reader, bad kind, values unchanged, serialization, export).
 
 ### sampleRoots
 
