@@ -114,6 +114,14 @@ describe("toPlainSquiggle (test 5)", () => {
     expect(plain.value).toContain("b: 20,");
   });
 
+  test("keeps parentheses around a piped value", async () => {
+    const code = `d = {a: (1 to 2) -> Tag.provenance("assumption"), b: ( (3 * 4) )  -> Tag.provenance("sourced")}\n`;
+    const plain = toPlainSquiggle(code);
+    if (!plain.ok) throw new Error(plain.value);
+    expect(plain.value).toBe("d = {a: (1 to 2), b: ( (3 * 4) )}\n");
+    expect(await runError(plain.value)).toBeUndefined();
+  });
+
   test("keeps comments and leaves code without fork tags untouched", () => {
     const code = `// a comment\nx = 1 // trailing\n@doc("d")\ny = x + 1\n`;
     const plain = toPlainSquiggle(code);

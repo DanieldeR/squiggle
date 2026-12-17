@@ -31,6 +31,29 @@ function isForkTagFn(node: ASTNode): boolean {
   );
 }
 
+/**
+ * End offset of a pipe's left argument including any parentheses around it:
+ * in `(1 to 2) -> f`, the left argument's own location stops before `)`.
+ */
+export function leftArgEnd(
+  code: string,
+  pipeStart: number,
+  leftStart: number,
+  leftEnd: number
+): number {
+  const opening = code.slice(pipeStart, leftStart).replace(/\s/g, "");
+  let open = /^\(+$/.test(opening) ? opening.length : 0;
+  let end = leftEnd;
+  while (open > 0) {
+    let i = end;
+    while (i < code.length && /\s/.test(code[i])) i++;
+    if (code[i] !== ")") break;
+    end = i + 1;
+    open--;
+  }
+  return end;
+}
+
 function walk(node: unknown, visit: (n: ASTNode) => void) {
   if (!node || typeof node !== "object") return;
   if (Array.isArray(node)) {
@@ -58,9 +81,14 @@ export function toPlainSquiggle(code: string): result<string, string> {
       while (end < code.length && /\s/.test(code[end])) end++;
       cuts.push({ start: node.location.start.offset, end });
     } else if (node.kind === "Pipe" && isForkTagFn(node.fn)) {
-      // `x -> Tag.provenance(...)` becomes `x`
+      // `x -> Tag.provenance(...)` becomes `x`; `(a to b) -> Tag.provenance(...)` becomes `(a to b)`
       cuts.push({
-        start: node.leftArg.location.end.offset,
+        start: leftArgEnd(
+          code,
+          node.location.start.offset,
+          node.leftArg.location.start.offset,
+          node.leftArg.location.end.offset
+        ),
         end: node.location.end.offset,
       });
     } else if (
