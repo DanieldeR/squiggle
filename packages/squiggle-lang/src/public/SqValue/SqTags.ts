@@ -36,6 +36,22 @@ export class SqTags {
     return p ? wrapValue(p, this.context) : undefined;
   }
 
+  /** fermi fork: `{kind, fields}` of the @hypothesis, @objective and @forecast tags. */
+  hypothesis(): SqValue | undefined {
+    const v = this.tags.hypothesis();
+    return v ? wrapValue(v, this.context) : undefined;
+  }
+
+  objective(): SqValue | undefined {
+    const v = this.tags.objective();
+    return v ? wrapValue(v, this.context) : undefined;
+  }
+
+  forecast(): SqValue | undefined {
+    const v = this.tags.forecast();
+    return v ? wrapValue(v, this.context) : undefined;
+  }
+
   numberFormat(): string | undefined {
     return this.tags.numberFormat();
   }

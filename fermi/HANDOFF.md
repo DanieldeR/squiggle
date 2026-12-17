@@ -2,6 +2,12 @@
 
 Newest first. Each entry covers what was done, what is next and how to check it. The full workflow is in [AGENTS.md](../AGENTS.md).
 
+## Phase 5: metadata decorators and seedPerStatement (Dec 17, 2026)
+
+- `@hypothesis`, `@objective`, `@forecast` (src/fermi/metaTags.ts) and `Env.seedPerStatement` (src/fermi/flags.ts, Reducer loop). These are the last fork additions the v2 spec needs.
+- Tests: 8 in `__tests__/fermi/meta_tags_test.ts`; the whole squiggle-lang suite passes (2,145).
+- Branch `phase-5`, stacked on `phase-3` (pull request into `phase-3`). Merge order: #1, #2, #3, then this.
+
 ## Phase 3: provenance and plain export (Dec 17, 2026)
 
 - `@provenance` / `Tag.provenance` / `Tag.getProvenance` (src/fermi/provenanceTag.ts); `toPlainSquiggle` (src/fermi/plainExport.ts).

@@ -7,6 +7,7 @@ export type Env = {
   profile?: boolean;
   // fermi fork: opt-in flags (see src/fermi/flags.ts). Off unless set.
   sampleRoots?: boolean;
+  seedPerStatement?: boolean;
 };
 
 export const defaultEnv: Env = {

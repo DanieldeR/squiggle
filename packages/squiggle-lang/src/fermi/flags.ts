@@ -9,7 +9,7 @@
 
 import { Env } from "../dists/env.js";
 import { SampleSetDist } from "../dists/SampleSetDist/index.js";
-import { PRNG } from "../rng/index.js";
+import { getAleaRng, PRNG } from "../rng/index.js";
 import { Value } from "../value/index.js";
 import { vDist } from "../value/VDist.js";
 
@@ -26,4 +26,13 @@ export function sampleRoot(value: Value, env: Env, rng: PRNG): Value {
   }
   const converted = vDist(sampled.value);
   return value.tags ? converted.copyWithTags(value.tags) : converted;
+}
+
+/**
+ * seedPerStatement: the random stream for one top-level binding, seeded by the run seed and the
+ * binding's name, so a binding's draws are the same whichever statements run before it (for
+ * example when one decision option adds or skips a statement).
+ */
+export function statementRng(runSeed: string, name: string): PRNG {
+  return getAleaRng(`${runSeed}:${name}`);
 }

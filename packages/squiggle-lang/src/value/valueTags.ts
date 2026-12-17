@@ -25,6 +25,9 @@ export type ValueTagsType = {
   location?: LocationRange;
   specification?: VSpecification;
   provenance?: Value; // fermi fork: {kind, fields}, see src/fermi/provenanceTag.ts
+  hypothesis?: Value; // fermi fork: {kind, fields}, see src/fermi/metaTags.ts
+  objective?: Value; // fermi fork
+  forecast?: Value; // fermi fork
 };
 
 type ValueTagsTypeName = keyof ValueTagsType;
@@ -46,6 +49,9 @@ const valueTagsTypeNames: ValueTagsTypeName[] = [
   "location",
   "specification",
   "provenance",
+  "hypothesis",
+  "objective",
+  "forecast",
 ];
 
 function convertToValueTagsTypeName(
@@ -81,7 +87,10 @@ export class ValueTags {
       this.value.startOpenState === undefined &&
       this.value.location === undefined &&
       this.value.specification === undefined &&
-      this.value.provenance === undefined
+      this.value.provenance === undefined &&
+      this.value.hypothesis === undefined &&
+      this.value.objective === undefined &&
+      this.value.forecast === undefined
     );
   }
 
@@ -167,6 +176,18 @@ export class ValueTags {
 
   provenance() {
     return this.value.provenance;
+  }
+
+  hypothesis() {
+    return this.value.hypothesis;
+  }
+
+  objective() {
+    return this.value.objective;
+  }
+
+  forecast() {
+    return this.value.forecast;
   }
 
   startOpenState(): "open" | "closed" | undefined {

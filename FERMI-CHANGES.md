@@ -11,9 +11,16 @@ Packages built from this fork are versioned `<upstream version>-fermi.<N>`, e.g.
 | Since   | Feature                            | Where                                                                                                                                | Notes                                                              |
 | ------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | fermi.1 | Run cancellation via `AbortSignal` | `packages/squiggle-lang/src/runners/abort.ts` (new); small edits in the runners, `SqProject`, `SqModuleOutput`, `run.ts`, `index.ts` | See below                                                          |
+| fermi.4 | `@hypothesis`, `@objective`, `@forecast` decorators and readers; `seedPerStatement` environment flag | `src/fermi/metaTags.ts` (new), `statementRng` in `src/fermi/flags.ts`; tag keys in `valueTags.ts` / `valueTagsUtils.ts`; one line in `fr/tag.ts`; `SqTags` readers; `Env.seedPerStatement`; reseeding in the `Reducer.evaluate` loop | See below |
 | fermi.3 | `@provenance` decorator, `Tag.getProvenance`, plain-Squiggle export | `src/fermi/provenanceTag.ts`, `src/fermi/plainExport.ts` (new); `provenance` key in `value/valueTags.ts` and `valueTagsUtils.ts`; one line in `fr/tag.ts`; `SqTags.provenance()`; exports in `index.ts` | See below |
 | fermi.2 | `sampleRoots` environment flag | `packages/squiggle-lang/src/fermi/flags.ts` (new); `Env.sampleRoots`; one loop in `reducer/Reducer.ts` | See below |
 | fermi.1 | Build, pack and CI tooling         | `fermi/`, `.github/workflows/fermi-*.yml`                                                                                            | Pack script, leak guard, compatibility test, weekly upstream merge |
+
+### Metadata decorators and seedPerStatement
+
+- `@hypothesis(likelihood, fields?)` with likelihood `beta` or `normal`; `@objective(rule, fields?)` with rule `mean`, `p_goal` or `ce`; `@forecast(id)`. Each is stored as `{kind, fields}` under its own tag key, serializes with the other tags, and never changes the value. Readers: `Tag.getHypothesis`, `Tag.getObjective`, `Tag.getForecast`, and `SqTags.hypothesis() / objective() / forecast()`. `toPlainSquiggle` already strips them.
+- `Env.seedPerStatement` (off by default): before each top-level statement the reducer's random stream is reseeded from (run seed, binding name), so a binding's draws do not depend on which statements ran before it. Off: identical to upstream.
+- Tests: `__tests__/fermi/meta_tags_test.ts`.
 
 ### Provenance and plain export
 
