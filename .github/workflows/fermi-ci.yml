@@ -1,0 +1,94 @@
+# CI for Dan's fork (branch `fermi`). See AGENTS.md.
+# - leak-guard: path allow-list, deny-list (repository secret FERMI_DENYLIST), noreply
+#   identity, the guard's own tests, and gitleaks.
+# - test: build from source; test 1 (Squiggle's own suites), cancellation tests,
+#   test 4 (results equal upstream main's on Squiggle's example models); pack smoke test.
+name: fermi CI
+
+on:
+  pull_request:
+    branches: [fermi]
+  push:
+    branches: [fermi]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fermi-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  leak-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch upstream main
+        run: |
+          git remote add upstream https://github.com/quantified-uncertainty/squiggle.git
+          git fetch --no-tags upstream main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Leak guard self-test (made-up deny-list)
+        run: node fermi/test/leak-guard.test.mjs
+      - name: Leak guard (paths, deny-list, identity)
+        env:
+          FERMI_DENYLIST: ${{ secrets.FERMI_DENYLIST }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node fermi/leak-guard.mjs --head "${{ github.event.pull_request.head.sha }}" \
+              --base "${{ github.event.pull_request.base.sha }}" --upstream upstream/main --exclude-remote none
+          else
+            node fermi/leak-guard.mjs --head "${{ github.sha }}" \
+              --base "${{ github.event.before || '' }}" --upstream upstream/main --exclude-remote none
+          fi
+      - name: gitleaks (secrets)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch upstream main
+        run: |
+          git remote add upstream https://github.com/quantified-uncertainty/squiggle.git
+          git fetch --no-tags upstream main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - name: Install (squiggle-components and its workspace dependencies)
+        run: pnpm install --filter "@quri/squiggle-components..." --frozen-lockfile
+      - name: Build from source
+        run: pnpm --filter "@quri/squiggle-components..." run build
+      - name: Test 1 - squiggle-lang suites (incl. fermi cancellation tests)
+        run: pnpm --filter @quri/squiggle-lang test
+      - name: Test 1 - squiggle-components suites
+        run: pnpm --filter @quri/squiggle-components test
+      - name: Build upstream main for comparison
+        run: |
+          git worktree add ../upstream-main upstream/main
+          cd ../upstream-main
+          pnpm install --filter "@quri/squiggle-lang..." --frozen-lockfile
+          pnpm --filter "@quri/squiggle-lang..." run build
+      - name: Test 4 - fork results equal upstream main's (flags off)
+        run: >
+          node fermi/compat/parity.mjs
+          --upstream ../upstream-main/packages/squiggle-lang/dist/index.js
+          --fork packages/squiggle-lang/dist/index.js
+      - name: Pack smoke test
+        run: bash fermi/pack.sh 0 dist-fermi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fermi-tarballs-ci-${{ github.run_number }}
+          path: dist-fermi/
+          retention-days: 14

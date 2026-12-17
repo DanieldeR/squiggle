@@ -10,6 +10,9 @@ export type RunParams = {
   environment: Env;
   // This is a mapping from import _string_ ("foo" in `import "foo"`) to the value that should be imported.
   imports: Record<string, Value>;
+  // fermi fork: optional cancellation. When it aborts, `run` rejects with RunAbortedError
+  // (see ./abort.ts). Never sent to a worker.
+  signal?: AbortSignal;
 };
 
 export type RunResult = result<RunOutput, (ICompileError | IRuntimeError)[]>;

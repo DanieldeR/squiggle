@@ -1,4 +1,5 @@
 import { defaultEnv, Env } from "../../dists/env.js";
+import { throwIfAborted, withAbort } from "../../runners/abort.js";
 import { BaseRunner } from "../../runners/BaseRunner.js";
 import { getDefaultRunner } from "../../runners/index.js";
 import { SqError, SqImportError, SqOtherError } from "../SqError.js";
@@ -39,15 +40,20 @@ import {
 export class SqProject {
   state: ProjectState;
   runner: BaseRunner; // TODO: move to state
+  // fermi fork: optional cancellation for every run of this project. When it aborts,
+  // in-flight runs stop, nothing is cached for them and waitForOutput rejects.
+  signal: AbortSignal | undefined;
 
   constructor(
     params: {
       linker?: SqLinker;
       runner?: BaseRunner;
       environment?: Env;
+      signal?: AbortSignal;
     } = {}
   ) {
     this.runner = params.runner ?? getDefaultRunner();
+    this.signal = params.signal;
     this.state = ProjectState.init({
       linker: params.linker ?? defaultLinker,
       environment: params.environment ?? defaultEnv,
@@ -164,15 +170,21 @@ export class SqProject {
       return existingOutput;
     }
 
-    return new Promise<SqModuleOutput>((resolve) => {
-      const listener: ProjectEventListener<"output"> = (event) => {
+    // fermi fork: reject (and stop listening) if the project's signal aborts.
+    throwIfAborted(this.signal);
+    let listener: ProjectEventListener<"output"> | undefined;
+    const output = new Promise<SqModuleOutput>((resolve) => {
+      listener = (event) => {
         if (event.data.output.module === this.getHead(headName)) {
-          this.removeEventListener("output", listener);
+          this.removeEventListener("output", listener!);
           resolve(event.data.output);
         }
       };
       this.addEventListener("output", listener);
     });
+    return withAbort(output, this.signal, () =>
+      this.removeEventListener("output", listener!)
+    );
   }
 
   // Dispatch methods
@@ -380,6 +392,7 @@ export class SqProject {
         environment,
         runner: this.runner,
         state: this.state,
+        signal: this.signal,
       });
     }
 

@@ -1,3 +1,4 @@
+import { throwIfAborted, withAbort } from "./abort.js";
 import { BaseRunner, RunParams, RunResult } from "./BaseRunner.js";
 
 type RunnerPoolThread = {
@@ -23,24 +24,35 @@ export class RunnerPool {
   }
 
   async run(params: RunParams): Promise<RunResult> {
+    // fermi fork: a job aborted while queued never starts.
+    throwIfAborted(params.signal);
     const unusedThread = this.threads.find(
       (thread): thread is RunnerPoolThread & { runner: BaseRunner } =>
         Boolean(thread.runner && !thread.job)
     );
     if (unusedThread) {
-      // TODO - try/catch, kill worker if it errors
+      // fermi fork: the signal goes to the runner doing this job, and the thread is freed
+      // even when the job rejects (e.g. it was aborted), so the pool keeps working.
       unusedThread.job = unusedThread.runner.run(params);
-      const result = await unusedThread.job;
-      unusedThread.job = undefined;
-      return result;
+      try {
+        return await unusedThread.job;
+      } finally {
+        unusedThread.job = undefined;
+      }
     }
 
     if (this.threads.length < this.maxThreads) {
       // lazily allocate a new runner
       this.threads.push({ runner: this.makeRunner(), job: undefined });
     } else {
-      // or wait for the next job to complete
-      await Promise.race(this.threads.map((runner) => runner.job));
+      // or wait for the next job to settle (a failed job frees its thread too),
+      // giving up early if this job is aborted while it waits
+      await withAbort(
+        Promise.race(
+          this.threads.map((runner) => runner.job?.catch(() => undefined))
+        ),
+        params.signal
+      );
     }
     return this.run(params); // let's try again
   }

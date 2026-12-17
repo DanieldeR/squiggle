@@ -1,3 +1,5 @@
+> **This is Dan's personal fork of Squiggle**, built from upstream `main` for his app fermi (branch `fermi`). It is not maintained for anyone else and not meant for upstream: no pull requests or issues go to [quantified-uncertainty/squiggle](https://github.com/quantified-uncertainty/squiggle). What the fork adds: [FERMI-CHANGES.md](FERMI-CHANGES.md). How to work on it: [AGENTS.md](AGENTS.md). Everything below is upstream's README.
+
 # Squiggle
 
 [![Packages check](https://github.com/quantified-uncertainty/squiggle/actions/workflows/ci.yml/badge.svg)](https://github.com/quantified-uncertainty/squiggle/actions/workflows/ci.yml)

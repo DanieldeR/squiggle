@@ -1,8 +1,18 @@
+import { throwIfAborted } from "./abort.js";
 import { BaseRunner, RunParams, RunResult } from "./BaseRunner.js";
 import { baseRun } from "./common.js";
 
 export class EmbeddedRunner extends BaseRunner {
   async run(params: RunParams): Promise<RunResult> {
+    // fermi fork: an embedded run can't be interrupted once it starts (it runs on this
+    // thread), so the signal is checked before and after it; an aborted run still rejects.
+    throwIfAborted(params.signal);
+    const result = await this.runUnchecked(params);
+    throwIfAborted(params.signal);
+    return result;
+  }
+
+  private async runUnchecked(params: RunParams): Promise<RunResult> {
     if (
       typeof window === "undefined" ||
       typeof MessageChannel === "undefined"

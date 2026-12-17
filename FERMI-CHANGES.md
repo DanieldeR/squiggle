@@ -1,0 +1,28 @@
+# What this fork adds
+
+This is Dan's personal fork of [Squiggle](https://github.com/quantified-uncertainty/squiggle), built from upstream `main` for his app, fermi. Branch: `fermi`. It is not meant for upstream: no pull requests go there.
+
+Every addition is opt-in. With the new options unused, results are identical to upstream `main` at the same seed (test 4 in [AGENTS.md](AGENTS.md) checks this on every change).
+
+Packages built from this fork are versioned `<upstream version>-fermi.<N>`, e.g. `0.10.1-fermi.1`.
+
+## Added so far
+
+| Since   | Feature                            | Where                                                                                                                                | Notes                                                              |
+| ------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| fermi.1 | Run cancellation via `AbortSignal` | `packages/squiggle-lang/src/runners/abort.ts` (new); small edits in the runners, `SqProject`, `SqModuleOutput`, `run.ts`, `index.ts` | See below                                                          |
+| fermi.1 | Build, pack and CI tooling         | `fermi/`, `.github/workflows/fermi-*.yml`                                                                                            | Pack script, leak guard, compatibility test, weekly upstream merge |
+
+### Run cancellation
+
+- `RunParams.signal?: AbortSignal`. When it aborts, `runner.run()` rejects with `RunAbortedError` (exported; its `name` is `"AbortError"`). `isAbortError(e)` recognises it and DOM-style abort errors.
+- `WebWorkerRunner` and `NodeWorkerRunner` terminate the busy worker on abort and start a new one on the next run (`terminateWorker()`, a new no-op default on `AnyWorkerRunner`).
+- `EmbeddedRunner` cannot interrupt a run on its own thread; it checks the signal before and after, so an aborted run still rejects.
+- `PoolRunner` passes the signal to the runner doing the job. A job aborted while queued never starts. A job that rejects (for example when aborted) frees its thread; upstream's pool did not reset the thread on rejection.
+- `run(code, { signal, runner })`: two new optional options. `new SqProject({ signal })`: a project-wide signal; `waitForOutput` rejects on abort.
+- An aborted run produces no output, so nothing is cached for it; the next run of the same code runs normally.
+- Also fixed along the way: `runWithWorker` now removes its message listener when a run settles (upstream left one listener per run on the worker).
+
+## Planned (later fermi phases)
+
+Metadata decorators (`@provenance`, `@hypothesis`, `@objective`, `@forecast`), shared draws per statement (`seedPerStatement`), sampled root inputs (`sampleRoots`), worker serialization for the new tag keys, and a plain-Squiggle export that strips fork decorators. Each will be listed above when it lands.
