@@ -5,6 +5,8 @@ export type Env = {
   xyPointLength: number; // int
   seed: string; // for RNG
   profile?: boolean;
+  // fermi fork: opt-in flags (see src/fermi/flags.ts). Off unless set.
+  sampleRoots?: boolean;
 };
 
 export const defaultEnv: Env = {

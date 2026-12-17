@@ -2,6 +2,12 @@
 
 Newest first. Each entry covers what was done, what is next and how to check it. The full workflow is in [AGENTS.md](../AGENTS.md).
 
+## Phase 2: sampleRoots (Dec 17, 2026)
+
+- `Env.sampleRoots` (src/fermi/flags.ts): top-level non-sample-set distributions are bound as sample sets. Off by default; test 4 unchanged.
+- Tests: 7 in `__tests__/fermi/sample_roots_test.ts`.
+- Branch `phase-2`, stacked on `phase-0` (pull request into `phase-0`). Merge #1 first, then this.
+
 ## Phase 0: fork set up (Dec 17, 2026)
 
 **Done**
