@@ -5,6 +5,7 @@ import { AnyExpressionIR, IR, IRByKind, ProgramIR } from "../compiler/types.js";
 import { Env } from "../dists/env.js";
 import { IRuntimeError } from "../errors/IError.js";
 import { ErrorMessage } from "../errors/messages.js";
+import { sampleRoot } from "../fermi/flags.js";
 import { getAleaRng, PRNG } from "../rng/index.js";
 import { tTypedLambda } from "../types/TTypedLambda.js";
 import { tAny, Type } from "../types/Type.js";
@@ -97,7 +98,13 @@ export class Reducer implements EvaluateAllKinds {
 
     // Same as Block, but doesn't shrink back the stack, so that we could return bindings and exports from it.
     for (const statement of ir.value.statements) {
-      this.evaluateAssign(statement.value);
+      if (this.environment.sampleRoots) {
+        // fermi fork: bind top-level distributions as sample sets (src/fermi/flags.ts)
+        const value = this.evaluateExpression(statement.value.right);
+        this.stack.push(sampleRoot(value, this.environment, this.rng));
+      } else {
+        this.evaluateAssign(statement.value);
+      }
     }
 
     const exportNames = new Set(ir.value.exports);
