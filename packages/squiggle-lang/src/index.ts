@@ -124,6 +124,7 @@ export {
   type ProvenanceKind,
 } from "./fermi/provenanceTag.js";
 export { FORK_TAG_NAMES, toPlainSquiggle } from "./fermi/plainExport.js";
+export { HYPOTHESIS_LIKELIHOODS, OBJECTIVE_RULES } from "./fermi/metaTags.js";
 
 export { sq } from "./sq.js";
 

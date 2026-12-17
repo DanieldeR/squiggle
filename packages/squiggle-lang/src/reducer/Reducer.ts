@@ -5,7 +5,7 @@ import { AnyExpressionIR, IR, IRByKind, ProgramIR } from "../compiler/types.js";
 import { Env } from "../dists/env.js";
 import { IRuntimeError } from "../errors/IError.js";
 import { ErrorMessage } from "../errors/messages.js";
-import { sampleRoot } from "../fermi/flags.js";
+import { sampleRoot, statementRng } from "../fermi/flags.js";
 import { getAleaRng, PRNG } from "../rng/index.js";
 import { tTypedLambda } from "../types/TTypedLambda.js";
 import { tAny, Type } from "../types/Type.js";
@@ -53,7 +53,9 @@ export class Reducer implements EvaluateAllKinds {
   readonly stack: Stack;
   readonly frameStack: FrameStack;
 
-  readonly rng: PRNG;
+  // Not readonly: the fermi fork's seedPerStatement flag reseeds it per top-level statement.
+  rng: PRNG;
+  private readonly seed: string;
 
   private isRunning: boolean = false;
   profile: RunProfile | undefined;
@@ -73,6 +75,7 @@ export class Reducer implements EvaluateAllKinds {
       ? String(environment.seed)
       : String(Math.random());
 
+    this.seed = seed;
     this.rng = getAleaRng(seed);
   }
 
@@ -98,6 +101,12 @@ export class Reducer implements EvaluateAllKinds {
 
     // Same as Block, but doesn't shrink back the stack, so that we could return bindings and exports from it.
     for (const statement of ir.value.statements) {
+      if (this.environment.seedPerStatement) {
+        // fermi fork: each top-level binding draws from a stream seeded by (run seed, name),
+        // so its samples don't depend on what ran before it (src/fermi/flags.ts)
+        this.rng = statementRng(this.seed, statement.value.left);
+        jstat.setRandom(this.rng);
+      }
       if (this.environment.sampleRoots) {
         // fermi fork: bind top-level distributions as sample sets (src/fermi/flags.ts)
         const value = this.evaluateExpression(statement.value.right);
